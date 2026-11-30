@@ -652,7 +652,7 @@ export default function App() {
             {/* Speciality Departments */}
             <section className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
               <div className="mb-8 text-center max-w-2xl mx-auto">
-                <h3 className="text-2xl sm:text-3xl font-bold text-navy-900">Initial Clinical Departments</h3>
+                <h3 className="text-2xl sm:text-3xl font-bold text-navy-900">Departments</h3>
                 <p className="text-sm text-slate-600 mt-2">
                   10 comprehensive clinical wings organized to deliver specialized diagnostic and treatment options.
                 </p>
