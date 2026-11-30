@@ -14,7 +14,8 @@ import {
   Navigation,
   Plus,
   Edit,
-  Trash2
+  Trash2,
+  Loader2
 } from './components/Icons';
 import { InteractiveMap } from './components/InteractiveMap';
 import { PublicDoctorDirectory } from './components/PublicDoctorDirectory';
@@ -97,6 +98,8 @@ export default function App() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isPublicLoading, setIsPublicLoading] = useState(true);
 
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
@@ -110,9 +113,12 @@ export default function App() {
     fetchPublicData();
   }, []);
 
-  // Fetch doctors on speciality/query change
+  // Debounced search for public doctors to avoid lag during typing
   useEffect(() => {
-    fetchPublicDoctors();
+    const timer = setTimeout(() => {
+      fetchPublicDoctors();
+    }, 250);
+    return () => clearTimeout(timer);
   }, [selectedSpeciality, doctorSearchQuery]);
 
   // Load admin data when token changes or admin tab changes
@@ -123,6 +129,7 @@ export default function App() {
   }, [token, adminSection]);
 
   const fetchPublicData = async () => {
+    setIsPublicLoading(true);
     try {
       const [profRes, locRes, deptRes, facRes, specRes, bedAvailRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/hospital-profile/public`),
@@ -179,6 +186,8 @@ export default function App() {
         directionsUrl: "https://www.google.com/maps/dir/?api=1&destination=Dr.+Durga+Prasad+Hospital,+Near+Udipi+Hotel,+Tuni+Mandal,+Kakinada+District,+Andhra+Pradesh+533401,+India.",
         googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Dr.+Durga+Prasad+Hospital,+Near+Udipi+Hotel,+Tuni+Mandal,+Kakinada+District,+Andhra+Pradesh+533401,+India."
       });
+    } finally {
+      setIsPublicLoading(false);
     }
   };
 
@@ -234,6 +243,7 @@ export default function App() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
+    setIsLoggingIn(true);
     try {
       const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
@@ -250,6 +260,8 @@ export default function App() {
       }
     } catch {
       setLoginError('Connection failed to backend authentication service');
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
@@ -496,6 +508,12 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-grow">
+        {isPublicLoading && activeTab === 'public' && (
+          <div className="bg-teal-50 border-b border-teal-200 py-1.5 px-4 text-center text-xs text-teal-800 flex items-center justify-center gap-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-teal-600" />
+            <span>Syncing hospital services and real-time bed availabilities...</span>
+          </div>
+        )}
         {activeTab === 'public' ? (
           <div className="space-y-12">
             {/* Hero Section */}
@@ -653,9 +671,11 @@ export default function App() {
                   </div>
                   <button
                     type="submit"
-                    className="w-full py-2.5 bg-navy-900 text-white font-semibold text-sm rounded-md hover:bg-slate-800 transition"
+                    disabled={isLoggingIn}
+                    className="w-full py-2.5 bg-navy-900 text-white font-semibold text-sm rounded-md hover:bg-slate-800 transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    Authenticate & Enter
+                    {isLoggingIn && <Loader2 className="w-4 h-4 animate-spin text-teal-400" />}
+                    {isLoggingIn ? 'Verifying Credentials...' : 'Authenticate & Enter'}
                   </button>
                   <p className="text-[11px] text-slate-400 text-center">
                     Default initialization account configured in database migrations.

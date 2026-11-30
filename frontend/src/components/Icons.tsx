@@ -209,3 +209,9 @@ export const Edit = (props: IconProps) => (
     <path d="m15 5 4 4" />
   </BaseIcon>
 );
+
+export const Loader2 = (props: IconProps) => (
+  <BaseIcon {...props}>
+    <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+  </BaseIcon>
+);
