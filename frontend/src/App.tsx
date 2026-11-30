@@ -17,7 +17,6 @@ import {
   Trash2,
   Loader2
 } from './components/Icons';
-import { InteractiveMap } from './components/InteractiveMap';
 import { PublicDoctorDirectory } from './components/PublicDoctorDirectory';
 import { DoctorAdminPanel } from './components/DoctorAdminPanel';
 import { WardAndBedAdminPanel } from './components/WardAndBedAdminPanel';
@@ -596,9 +595,58 @@ export default function App() {
               />
             </section>
 
-            {/* Interactive Map & Geographical Location */}
+            {/* Public Facilities Section */}
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <InteractiveMap location={locationInfo} />
+              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm p-6 sm:p-8">
+                <div className="mb-6 flex flex-wrap justify-between items-center gap-4 border-b border-slate-200 pb-4">
+                  <div>
+                    <div className="flex items-center space-x-2 text-teal-700 font-semibold text-xs uppercase tracking-wider mb-1">
+                      <Building2 className="w-4 h-4 text-teal-600" />
+                      <span>Hospital Medical Facilities</span>
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-bold text-navy-900">Hospital Facilities & Operational Services</h3>
+                  </div>
+                  <span className="text-xs font-semibold px-3 py-1 bg-teal-50 text-teal-800 border border-teal-200 rounded-full">
+                    {facilities.length} Configured Facilities
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {facilities.map((fac) => (
+                    <div
+                      key={fac.id}
+                      className="bg-slate-50 border border-slate-200 rounded-lg p-5 hover:border-teal-500 hover:shadow-md transition-all duration-200 flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="w-10 h-10 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center font-bold">
+                            <Activity className="w-5 h-5 text-teal-700" />
+                          </div>
+                          <span
+                            className={`px-2.5 py-0.5 rounded text-[11px] font-semibold ${
+                              fac.confirmedOperational
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {fac.operationalStatus.replace(/_/g, ' ')}
+                          </span>
+                        </div>
+                        <h4 className="font-bold text-navy-900 text-base mb-1.5">{fac.displayName}</h4>
+                        <p className="text-xs text-slate-600 leading-relaxed mb-3 line-clamp-3">
+                          {fac.description || 'Configured hospital operational facility.'}
+                        </p>
+                      </div>
+                      <div className="pt-3 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+                        <span className="font-mono bg-white px-2 py-0.5 border border-slate-200 rounded text-teal-700 font-bold">
+                          {fac.code}
+                        </span>
+                        <span>{fac.configuredCategory ? 'Configured Category' : 'Verified Facility'}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </section>
 
             {/* Speciality Departments */}
