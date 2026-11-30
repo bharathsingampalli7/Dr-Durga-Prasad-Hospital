@@ -7,3 +7,9 @@
 .idea/
 .vscode/
 *.log
+
+# Generated frontend build files
+frontend/dist/
+
+# Local backup files
+*.backup

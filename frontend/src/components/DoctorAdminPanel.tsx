@@ -1,3 +1,4 @@
+import API_BASE_URL from '../api';
 import React, { useState } from 'react';
 import { Doctor, PresenceStatus } from '../types';
 import { User, Plus, Edit, Trash2 } from './Icons';
@@ -70,7 +71,7 @@ export const DoctorAdminPanel: React.FC<DoctorAdminPanelProps> = ({
   const handleCreateDoctor = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch('http://localhost:8080/api/admin/doctors', {
+      const res = await fetch(`${API_BASE_URL}/api/admin/doctors`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -107,7 +108,7 @@ export const DoctorAdminPanel: React.FC<DoctorAdminPanelProps> = ({
     if (!selectedDoctorForSchedule) return;
 
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/doctors/${selectedDoctorForSchedule.id}/schedules`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/doctors/${selectedDoctorForSchedule.id}/schedules`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -151,7 +152,7 @@ export const DoctorAdminPanel: React.FC<DoctorAdminPanelProps> = ({
   const handleDeleteSchedule = async (scheduleId: number) => {
     if (!confirm('Are you sure you want to remove this consultation schedule?')) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/doctors/schedules/${scheduleId}`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/doctors/schedules/${scheduleId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -178,7 +179,7 @@ export const DoctorAdminPanel: React.FC<DoctorAdminPanelProps> = ({
     if (!selectedDoctorForPresence) return;
 
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/doctors/${selectedDoctorForPresence.id}/presence`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/doctors/${selectedDoctorForPresence.id}/presence`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -205,7 +206,7 @@ export const DoctorAdminPanel: React.FC<DoctorAdminPanelProps> = ({
     if (!selectedDoctorForLeave) return;
 
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/doctors/${selectedDoctorForLeave.id}/leaves`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/doctors/${selectedDoctorForLeave.id}/leaves`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -230,7 +231,7 @@ export const DoctorAdminPanel: React.FC<DoctorAdminPanelProps> = ({
     e.preventDefault();
     if (!editingDoctor) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/doctors/${editingDoctor.id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/doctors/${editingDoctor.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -255,7 +256,7 @@ export const DoctorAdminPanel: React.FC<DoctorAdminPanelProps> = ({
   const handleDeleteDoctor = async (id: number, name: string) => {
     if (!confirm(`Are you sure you want to permanently delete Dr. ${name}?`)) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/doctors/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/doctors/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });

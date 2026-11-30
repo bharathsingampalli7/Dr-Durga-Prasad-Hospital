@@ -1,3 +1,4 @@
+import API_BASE_URL from './api';
 import React, { useState, useEffect } from 'react';
 import { HospitalProfile, Department, Facility, AuditLog, LocationInfo, Doctor, Ward, Bed, BedAssignment, PublicBedAvailability } from './types';
 import { 
@@ -124,12 +125,12 @@ export default function App() {
   const fetchPublicData = async () => {
     try {
       const [profRes, locRes, deptRes, facRes, specRes, bedAvailRes] = await Promise.all([
-        fetch('http://localhost:8080/api/hospital-profile/public'),
-        fetch('http://localhost:8080/api/location/public'),
-        fetch('http://localhost:8080/api/departments/public'),
-        fetch('http://localhost:8080/api/facilities/public'),
-        fetch('http://localhost:8080/api/doctors/public/specialities'),
-        fetch('http://localhost:8080/api/beds/public/availability')
+        fetch(`${API_BASE_URL}/api/hospital-profile/public`),
+        fetch(`${API_BASE_URL}/api/location/public`),
+        fetch(`${API_BASE_URL}/api/departments/public`),
+        fetch(`${API_BASE_URL}/api/facilities/public`),
+        fetch(`${API_BASE_URL}/api/doctors/public/specialities`),
+        fetch(`${API_BASE_URL}/api/beds/public/availability`)
       ]);
 
       if (profRes.ok) setProfile(await profRes.json());
@@ -183,7 +184,7 @@ export default function App() {
 
   const fetchPublicDoctors = async () => {
     try {
-      const url = new URL('http://localhost:8080/api/doctors/public');
+      const url = new URL(`${API_BASE_URL}/api/doctors/public`);
       if (selectedSpeciality && selectedSpeciality !== 'all') {
         url.searchParams.set('speciality', selectedSpeciality);
       }
@@ -205,24 +206,24 @@ export default function App() {
     try {
       if (adminSection === 'beds') {
         const [wardsRes, bedsRes, assignRes] = await Promise.all([
-          fetch('http://localhost:8080/api/admin/wards', { headers }),
-          fetch('http://localhost:8080/api/admin/beds', { headers }),
-          fetch('http://localhost:8080/api/admin/beds/assignments', { headers })
+          fetch(`${API_BASE_URL}/api/admin/wards`, { headers }),
+          fetch(`${API_BASE_URL}/api/admin/beds`, { headers }),
+          fetch(`${API_BASE_URL}/api/admin/beds/assignments`, { headers })
         ]);
         if (wardsRes.ok) setWards(await wardsRes.json());
         if (bedsRes.ok) setBeds(await bedsRes.json());
         if (assignRes.ok) setAssignments(await assignRes.json());
       } else if (adminSection === 'doctors') {
-        const res = await fetch('http://localhost:8080/api/admin/doctors', { headers });
+        const res = await fetch(`${API_BASE_URL}/api/admin/doctors`, { headers });
         if (res.ok) setDoctors(await res.json());
       } else if (adminSection === 'departments') {
-        const res = await fetch('http://localhost:8080/api/admin/departments', { headers });
+        const res = await fetch(`${API_BASE_URL}/api/admin/departments`, { headers });
         if (res.ok) setDepartments(await res.json());
       } else if (adminSection === 'facilities') {
-        const res = await fetch('http://localhost:8080/api/admin/facilities', { headers });
+        const res = await fetch(`${API_BASE_URL}/api/admin/facilities`, { headers });
         if (res.ok) setFacilities(await res.json());
       } else if (adminSection === 'audit') {
-        const res = await fetch('http://localhost:8080/api/admin/audit-logs', { headers });
+        const res = await fetch(`${API_BASE_URL}/api/admin/audit-logs`, { headers });
         if (res.ok) setAuditLogs(await res.json());
       }
     } catch (err) {
@@ -234,7 +235,7 @@ export default function App() {
     e.preventDefault();
     setLoginError('');
     try {
-      const res = await fetch('http://localhost:8080/api/auth/login', {
+      const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password })
@@ -263,7 +264,7 @@ export default function App() {
     if (!token) return;
 
     try {
-      const res = await fetch('http://localhost:8080/api/admin/location', {
+      const res = await fetch(`${API_BASE_URL}/api/admin/location`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -292,7 +293,7 @@ export default function App() {
     e.preventDefault();
     if (!token) return;
     try {
-      const res = await fetch('http://localhost:8080/api/admin/hospital-profile', {
+      const res = await fetch(`${API_BASE_URL}/api/admin/hospital-profile`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -319,8 +320,8 @@ export default function App() {
     if (!token) return;
     const isEdit = !!editingDept;
     const url = isEdit
-      ? `http://localhost:8080/api/admin/departments/${editingDept.id}`
-      : 'http://localhost:8080/api/admin/departments';
+      ? `${API_BASE_URL}/api/admin/departments/${editingDept.id}`
+      : `${API_BASE_URL}/api/admin/departments`;
     const method = isEdit ? 'PUT' : 'POST';
 
     try {
@@ -351,7 +352,7 @@ export default function App() {
     if (!confirm(`Are you sure you want to delete the '${name}' department?`)) return;
     if (!token) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/departments/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/departments/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -374,8 +375,8 @@ export default function App() {
     if (!token) return;
     const isEdit = !!editingFacility;
     const url = isEdit
-      ? `http://localhost:8080/api/admin/facilities/${editingFacility.id}`
-      : 'http://localhost:8080/api/admin/facilities';
+      ? `${API_BASE_URL}/api/admin/facilities/${editingFacility.id}`
+      : `${API_BASE_URL}/api/admin/facilities`;
     const method = isEdit ? 'PUT' : 'POST';
 
     try {
@@ -406,7 +407,7 @@ export default function App() {
     if (!confirm(`Are you sure you want to delete the '${name}' facility?`)) return;
     if (!token) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/facilities/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/facilities/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });

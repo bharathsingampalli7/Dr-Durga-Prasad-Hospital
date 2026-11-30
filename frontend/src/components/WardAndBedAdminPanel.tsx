@@ -1,3 +1,4 @@
+import API_BASE_URL from '../api';
 import React, { useState } from 'react';
 import { Ward, Bed, BedAssignment, BedStatus } from '../types';
 import { Plus, Edit, Trash2 } from './Icons';
@@ -98,7 +99,7 @@ export const WardAndBedAdminPanel: React.FC<WardAndBedAdminPanelProps> = ({
   const handleCreateWard = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch('http://localhost:8080/api/admin/wards', {
+      const res = await fetch(`${API_BASE_URL}/api/admin/wards`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -130,7 +131,7 @@ export const WardAndBedAdminPanel: React.FC<WardAndBedAdminPanelProps> = ({
     e.preventDefault();
     if (!editingWard) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/wards/${editingWard.id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/wards/${editingWard.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -155,7 +156,7 @@ export const WardAndBedAdminPanel: React.FC<WardAndBedAdminPanelProps> = ({
   const handleDeleteWard = async (wardId: number, wardName: string) => {
     if (!confirm(`Are you sure you want to delete Ward '${wardName}'? All unoccupied beds in this ward will also be removed.`)) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/wards/${wardId}`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/wards/${wardId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -181,7 +182,7 @@ export const WardAndBedAdminPanel: React.FC<WardAndBedAdminPanelProps> = ({
     }
 
     try {
-      const res = await fetch('http://localhost:8080/api/admin/beds', {
+      const res = await fetch(`${API_BASE_URL}/api/admin/beds`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -214,7 +215,7 @@ export const WardAndBedAdminPanel: React.FC<WardAndBedAdminPanelProps> = ({
     e.preventDefault();
     if (!editingBed) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/beds/${editingBed.id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/beds/${editingBed.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -239,7 +240,7 @@ export const WardAndBedAdminPanel: React.FC<WardAndBedAdminPanelProps> = ({
   const handleDeleteBed = async (bedId: number, bedNumber: string) => {
     if (!confirm(`Are you sure you want to permanently delete Bed ${bedNumber}?`)) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/beds/${bedId}`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/beds/${bedId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -261,7 +262,7 @@ export const WardAndBedAdminPanel: React.FC<WardAndBedAdminPanelProps> = ({
     if (!updatingStatusBed) return;
 
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/beds/${updatingStatusBed.id}/status`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/beds/${updatingStatusBed.id}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -288,7 +289,7 @@ export const WardAndBedAdminPanel: React.FC<WardAndBedAdminPanelProps> = ({
     if (!admittingBed) return;
 
     try {
-      const res = await fetch('http://localhost:8080/api/admin/beds/admissions', {
+      const res = await fetch(`${API_BASE_URL}/api/admin/beds/admissions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -322,7 +323,7 @@ export const WardAndBedAdminPanel: React.FC<WardAndBedAdminPanelProps> = ({
     if (!dischargingAssignment) return;
 
     try {
-      const res = await fetch(`http://localhost:8080/api/admin/beds/assignments/${dischargingAssignment.id}/discharge`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/beds/assignments/${dischargingAssignment.id}/discharge`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
