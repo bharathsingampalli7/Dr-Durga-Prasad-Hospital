@@ -16,8 +16,7 @@ import {
   Edit,
   Trash2,
   Loader2,
-  Calendar,
-  FileText
+  Calendar
 } from './components/Icons';
 import { PublicDoctorDirectory } from './components/PublicDoctorDirectory';
 import { DoctorAdminPanel } from './components/DoctorAdminPanel';
@@ -25,11 +24,10 @@ import { WardAndBedAdminPanel } from './components/WardAndBedAdminPanel';
 import { PublicBedAvailabilitySection } from './components/PublicBedAvailabilitySection';
 import { AppointmentBookingPortal } from './components/AppointmentBookingPortal';
 import { AppointmentAdminPanel } from './components/AppointmentAdminPanel';
-import { PatientMedicalRecordsPortal } from './components/PatientMedicalRecordsPortal';
 import { NotificationBellPanel } from './components/NotificationBellPanel';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'public' | 'appointments' | 'emr' | 'admin'>('public');
+  const [activeTab, setActiveTab] = useState<'public' | 'appointments' | 'admin'>('public');
   const [adminSection, setAdminSection] = useState<'beds' | 'doctors' | 'appointments' | 'location' | 'profile' | 'departments' | 'facilities' | 'audit'>('beds');
   
   // Data State
@@ -501,17 +499,6 @@ export default function App() {
               Book Appointment
             </button>
             <button
-              onClick={() => setActiveTab('emr')}
-              className={`px-3 py-2 rounded-md font-medium text-sm flex items-center gap-1.5 transition-colors ${
-                activeTab === 'emr'
-                  ? 'bg-teal-700 text-white shadow-sm'
-                  : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <FileText className="w-4 h-4 text-teal-600" />
-              Medical Records
-            </button>
-            <button
               onClick={() => setActiveTab('admin')}
               className={`px-3 py-2 rounded-md font-medium text-sm flex items-center gap-1.5 transition-colors ${
                 activeTab === 'admin'
@@ -706,12 +693,6 @@ export default function App() {
           <AppointmentBookingPortal
             departments={departments}
             doctors={doctors}
-            onClose={() => setActiveTab('public')}
-          />
-        ) : activeTab === 'emr' ? (
-          <PatientMedicalRecordsPortal
-            doctors={doctors}
-            adminToken={token}
             onClose={() => setActiveTab('public')}
           />
         ) : (
