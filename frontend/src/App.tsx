@@ -836,11 +836,6 @@ export default function App() {
                   />
                 )}
 
-                {/* Online Appointment Management Panel */}
-                {adminSection === 'appointments' && (
-                  <AppointmentAdminPanel token={token} />
-                )}
-
                 {/* Location & Coordinates Configuration */}
                 {adminSection === 'location' && (
                   <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm max-w-2xl space-y-4">
