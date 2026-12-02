@@ -26,6 +26,7 @@ import { PublicBedAvailabilitySection } from './components/PublicBedAvailability
 import { AppointmentBookingPortal } from './components/AppointmentBookingPortal';
 import { AppointmentAdminPanel } from './components/AppointmentAdminPanel';
 import { PatientMedicalRecordsPortal } from './components/PatientMedicalRecordsPortal';
+import { NotificationBellPanel } from './components/NotificationBellPanel';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<'public' | 'appointments' | 'emr' | 'admin'>('public');
@@ -778,6 +779,7 @@ export default function App() {
                     <p className="text-xs text-slate-500">Dr. Durga Prasad Hospital Administration</p>
                   </div>
                   <div className="flex items-center space-x-3">
+                    <NotificationBellPanel token={token} />
                     <button
                       onClick={handleLogout}
                       className="flex items-center gap-1.5 px-3 py-1.5 border border-red-300 text-red-600 rounded text-xs font-medium hover:bg-red-50"

@@ -22,6 +22,7 @@ public class AppointmentService {
     private final DoctorScheduleRepository doctorScheduleRepository;
     private final DoctorLeaveRepository doctorLeaveRepository;
     private final AuditService auditService;
+    private final NotificationService notificationService;
 
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("hh:mm a");
 
@@ -31,7 +32,8 @@ public class AppointmentService {
             DoctorRepository doctorRepository,
             DoctorScheduleRepository doctorScheduleRepository,
             DoctorLeaveRepository doctorLeaveRepository,
-            AuditService auditService
+            AuditService auditService,
+            NotificationService notificationService
     ) {
         this.appointmentRepository = appointmentRepository;
         this.departmentRepository = departmentRepository;
@@ -39,6 +41,7 @@ public class AppointmentService {
         this.doctorScheduleRepository = doctorScheduleRepository;
         this.doctorLeaveRepository = doctorLeaveRepository;
         this.auditService = auditService;
+        this.notificationService = notificationService;
     }
 
     public SlotAvailabilityResponse getAvailableSlots(Long doctorId, LocalDate date) {
@@ -163,6 +166,7 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.save(apt);
         auditService.logAction("PUBLIC_BOOKING", "BOOK_APPOINTMENT", "APPOINTMENT",
                 "Booked " + saved.getAppointmentCode() + " with Dr. " + doctor.getFullName() + " on " + saved.getAppointmentDate() + " at " + saved.getTimeSlot(), null);
+        notificationService.notifyAppointmentEvent(saved, "BOOKED");
         return toResponse(saved);
     }
 
@@ -190,6 +194,7 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.save(apt);
         auditService.logAction("PUBLIC_BOOKING", "CANCEL_APPOINTMENT", "APPOINTMENT",
                 "Cancelled " + saved.getAppointmentCode(), null);
+        notificationService.notifyAppointmentEvent(saved, "CANCELLED");
         return toResponse(saved);
     }
 
@@ -206,6 +211,7 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.save(apt);
         auditService.logAction(adminUsername, "UPDATE_APPOINTMENT_STATUS", "APPOINTMENT",
                 "Updated " + saved.getAppointmentCode() + " status to " + saved.getStatus(), null);
+        notificationService.notifyAppointmentEvent(saved, saved.getStatus());
         return toResponse(saved);
     }
 
