@@ -3,15 +3,30 @@ package com.durgaprasad.hospital.service;
 import com.durgaprasad.hospital.entity.Appointment;
 import com.durgaprasad.hospital.entity.NotificationLog;
 import com.durgaprasad.hospital.repository.NotificationLogRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.List;
 
 @Service
 public class NotificationService {
 
     private final NotificationLogRepository notificationLogRepository;
+    private final HttpClient httpClient = HttpClient.newHttpClient();
+
+    @Value("${WHATSAPP_API_TOKEN:}")
+    private String whatsappApiToken;
+
+    @Value("${WHATSAPP_PHONE_NUMBER_ID:}")
+    private String whatsappPhoneNumberId;
+
+    @Value("${FAST2SMS_API_KEY:}")
+    private String fast2SmsApiKey;
 
     public NotificationService(NotificationLogRepository notificationLogRepository) {
         this.notificationLogRepository = notificationLogRepository;
@@ -76,9 +91,56 @@ public class NotificationService {
             log.setStatus("SENT");
 
             notificationLogRepository.save(log);
+
+            // Optional Real Mobile Delivery (when API keys are configured in Render)
+            if (apt.getPatientPhone() != null && !apt.getPatientPhone().isBlank()) {
+                sendWhatsAppToPatient(apt.getPatientPhone(), msgEn);
+                sendSmsToPatient(apt.getPatientPhone(), msgEn);
+            }
         } catch (Exception ignored) {
             // Never fail appointment booking/updates if notification logging fails
         }
+    }
+
+    private void sendWhatsAppToPatient(String rawPhone, String message) {
+        if (whatsappApiToken == null || whatsappApiToken.isBlank()
+                || whatsappPhoneNumberId == null || whatsappPhoneNumberId.isBlank()) {
+            return;
+        }
+        try {
+            String phone = rawPhone.replaceAll("[^0-9]", "");
+            if (phone.length() == 10) phone = "91" + phone;
+            String escaped = message.replace("\"", "\\\"");
+            String body = String.format(
+                    "{\"messaging_product\":\"whatsapp\",\"to\":\"%s\",\"type\":\"text\",\"text\":{\"body\":\"%s\"}}",
+                    phone, escaped);
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create("https://graph.facebook.com/v19.0/" + whatsappPhoneNumberId + "/messages"))
+                    .header("Authorization", "Bearer " + whatsappApiToken)
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
+                    .build();
+            httpClient.sendAsync(req, HttpResponse.BodyHandlers.ofString());
+        } catch (Exception ignored) {}
+    }
+
+    private void sendSmsToPatient(String rawPhone, String message) {
+        if (fast2SmsApiKey == null || fast2SmsApiKey.isBlank()) {
+            return;
+        }
+        try {
+            String phone = rawPhone.replaceAll("[^0-9]", "");
+            if (phone.length() > 10) phone = phone.substring(phone.length() - 10);
+            String escaped = message.replace("\"", "\\\"");
+            String body = String.format("{\"route\":\"q\",\"message\":\"%s\",\"numbers\":\"%s\"}", escaped, phone);
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create("https://www.fast2sms.com/dev/bulkV2"))
+                    .header("authorization", fast2SmsApiKey)
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
+                    .build();
+            httpClient.sendAsync(req, HttpResponse.BodyHandlers.ofString());
+        } catch (Exception ignored) {}
     }
 
     public List<NotificationLog> getRecentNotifications() {

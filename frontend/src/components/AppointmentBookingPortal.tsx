@@ -113,6 +113,19 @@ export const AppointmentBookingPortal: React.FC<AppointmentBookingPortalProps> =
       const data = await res.json();
       if (res.ok) {
         setConfirmedAppointment(data);
+        if ('Notification' in window) {
+          const sendNotif = () =>
+            new Notification('Appointment Confirmed - Dr. Durga Prasad Hospital', {
+              body: `ID: ${data.appointmentCode} | ${data.doctorName} on ${data.appointmentDate} at ${data.timeSlot}`,
+            });
+          if (Notification.permission === 'granted') {
+            sendNotif();
+          } else if (Notification.permission !== 'denied') {
+            Notification.requestPermission().then((perm) => {
+              if (perm === 'granted') sendNotif();
+            });
+          }
+        }
       } else {
         setBookingError(data.error || 'Failed to book appointment.');
       }
@@ -236,16 +249,35 @@ export const AppointmentBookingPortal: React.FC<AppointmentBookingPortalProps> =
                     </span>
                   </div>
                 </div>
-                <button
-                  onClick={() => {
-                    setConfirmedAppointment(null);
-                    setSelectedSlot('');
-                    setReasonForVisit('');
-                  }}
-                  className="px-5 py-2.5 bg-navy-900 text-white rounded-md text-sm font-semibold hover:bg-slate-800"
-                >
-                  Book Another Appointment
-                </button>
+                <div className="flex flex-wrap justify-center gap-3 pt-2">
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `Dr. Durga Prasad Hospital - Appointment Confirmed\nID: ${confirmedAppointment.appointmentCode}\nPatient: ${confirmedAppointment.patientName}\nDoctor: ${confirmedAppointment.doctorName} (${confirmedAppointment.departmentName})\nDate & Time: ${confirmedAppointment.appointmentDate} at ${confirmedAppointment.timeSlot}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2.5 bg-emerald-600 text-white rounded-md text-sm font-semibold hover:bg-emerald-700"
+                  >
+                    Save to My WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="px-4 py-2.5 bg-slate-100 text-slate-800 border border-slate-300 rounded-md text-sm font-semibold hover:bg-slate-200"
+                  >
+                    Print / Save Receipt
+                  </button>
+                  <button
+                    onClick={() => {
+                      setConfirmedAppointment(null);
+                      setSelectedSlot('');
+                      setReasonForVisit('');
+                    }}
+                    className="px-5 py-2.5 bg-navy-900 text-white rounded-md text-sm font-semibold hover:bg-slate-800"
+                  >
+                    Book Another Appointment
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleBook} className="space-y-6">
