@@ -818,6 +818,7 @@ export default function App() {
                 )}
 
                 {/* Location & Coordinates Configuration removed */}
+                {false && (
                   <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm max-w-2xl space-y-4">
                     <h4 className="font-bold text-navy-900 text-base">Configure Hospital Physical Coordinates</h4>
                     <p className="text-xs text-slate-500 leading-relaxed">
