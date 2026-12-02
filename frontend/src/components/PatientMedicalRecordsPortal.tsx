@@ -131,13 +131,15 @@ export const PatientMedicalRecordsPortal: React.FC<PatientMedicalRecordsPortalPr
           gender: regGender,
         }),
       });
-      const data = await res.json();
+      const data = res.headers.get('content-type')?.includes('application/json')
+        ? await res.json()
+        : {};
       if (res.ok) {
         setAuthMode('login');
         setAuthError('');
         alert(`Registered! Your Patient Code is ${data.patientCode}. Please sign in.`);
       } else {
-        setAuthError(data.error || 'Registration failed');
+        setAuthError(data.error || `Registration failed (${res.status})`);
       }
     } catch {
       setAuthError('Connection failed');
