@@ -28,7 +28,7 @@ import { NotificationBellPanel } from './components/NotificationBellPanel';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<'public' | 'appointments' | 'admin'>('public');
-  const [adminSection, setAdminSection] = useState<'beds' | 'doctors' | 'appointments' | 'location' | 'profile' | 'departments' | 'facilities' | 'audit'>('beds');
+  const [adminSection, setAdminSection] = useState<'beds' | 'doctors' | 'appointments' | 'profile' | 'departments' | 'facilities' | 'audit'>('beds');
   
   // Data State
   const [profile, setProfile] = useState<HospitalProfile | null>(null);
@@ -772,7 +772,7 @@ export default function App() {
 
                 {/* Sub-nav */}
                 <div className="flex space-x-2 border-b border-slate-200 mb-6 overflow-x-auto">
-                  {(['beds', 'doctors', 'appointments', 'location', 'profile', 'departments', 'facilities', 'audit'] as const).map((tab) => (
+                  {(['beds', 'doctors', 'appointments', 'profile', 'departments', 'facilities', 'audit'] as const).map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setAdminSection(tab)}
@@ -782,7 +782,7 @@ export default function App() {
                           : 'border-transparent text-slate-500 hover:text-slate-800'
                       }`}
                     >
-                      {tab === 'beds' ? 'Bed & Ward Management' : tab === 'location' ? 'Coordinates & Map' : tab}
+                      {tab === 'beds' ? 'Bed & Ward Management' : tab}
                     </button>
                   ))}
                 </div>
