@@ -15,16 +15,21 @@ import {
   Plus,
   Edit,
   Trash2,
-  Loader2
+  Loader2,
+  Calendar,
+  FileText
 } from './components/Icons';
 import { PublicDoctorDirectory } from './components/PublicDoctorDirectory';
 import { DoctorAdminPanel } from './components/DoctorAdminPanel';
 import { WardAndBedAdminPanel } from './components/WardAndBedAdminPanel';
 import { PublicBedAvailabilitySection } from './components/PublicBedAvailabilitySection';
+import { AppointmentBookingPortal } from './components/AppointmentBookingPortal';
+import { AppointmentAdminPanel } from './components/AppointmentAdminPanel';
+import { PatientMedicalRecordsPortal } from './components/PatientMedicalRecordsPortal';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'public' | 'admin'>('public');
-  const [adminSection, setAdminSection] = useState<'beds' | 'doctors' | 'location' | 'profile' | 'departments' | 'facilities' | 'audit'>('beds');
+  const [activeTab, setActiveTab] = useState<'public' | 'appointments' | 'emr' | 'admin'>('public');
+  const [adminSection, setAdminSection] = useState<'beds' | 'doctors' | 'appointments' | 'location' | 'profile' | 'departments' | 'facilities' | 'audit'>('beds');
   
   // Data State
   const [profile, setProfile] = useState<HospitalProfile | null>(null);
@@ -472,10 +477,10 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setActiveTab('public')}
-              className={`px-4 py-2 rounded-md font-medium text-sm transition-colors ${
+              className={`px-3 py-2 rounded-md font-medium text-sm transition-colors ${
                 activeTab === 'public'
                   ? 'bg-slate-100 text-navy-900 font-semibold'
                   : 'text-slate-600 hover:text-navy-900'
@@ -484,8 +489,30 @@ export default function App() {
               Public Portal
             </button>
             <button
+              onClick={() => setActiveTab('appointments')}
+              className={`px-3 py-2 rounded-md font-medium text-sm flex items-center gap-1.5 transition-colors ${
+                activeTab === 'appointments'
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'border border-teal-200 text-teal-700 hover:bg-teal-50'
+              }`}
+            >
+              <Calendar className="w-4 h-4" />
+              Book Appointment
+            </button>
+            <button
+              onClick={() => setActiveTab('emr')}
+              className={`px-3 py-2 rounded-md font-medium text-sm flex items-center gap-1.5 transition-colors ${
+                activeTab === 'emr'
+                  ? 'bg-teal-700 text-white shadow-sm'
+                  : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <FileText className="w-4 h-4 text-teal-600" />
+              Medical Records
+            </button>
+            <button
               onClick={() => setActiveTab('admin')}
-              className={`px-4 py-2 rounded-md font-medium text-sm flex items-center gap-1.5 transition-colors ${
+              className={`px-3 py-2 rounded-md font-medium text-sm flex items-center gap-1.5 transition-colors ${
                 activeTab === 'admin'
                   ? 'bg-navy-900 text-white shadow-sm'
                   : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
@@ -674,6 +701,18 @@ export default function App() {
               </div>
             </section>
           </div>
+        ) : activeTab === 'appointments' ? (
+          <AppointmentBookingPortal
+            departments={departments}
+            doctors={doctors}
+            onClose={() => setActiveTab('public')}
+          />
+        ) : activeTab === 'emr' ? (
+          <PatientMedicalRecordsPortal
+            doctors={doctors}
+            adminToken={token}
+            onClose={() => setActiveTab('public')}
+          />
         ) : (
           /* Admin Dashboard */
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -750,7 +789,7 @@ export default function App() {
 
                 {/* Sub-nav */}
                 <div className="flex space-x-2 border-b border-slate-200 mb-6 overflow-x-auto">
-                  {(['beds', 'doctors', 'location', 'profile', 'departments', 'facilities', 'audit'] as const).map((tab) => (
+                  {(['beds', 'doctors', 'appointments', 'location', 'profile', 'departments', 'facilities', 'audit'] as const).map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setAdminSection(tab)}
@@ -780,6 +819,11 @@ export default function App() {
                   />
                 )}
 
+                {/* Online Appointment Management Panel */}
+                {adminSection === 'appointments' && (
+                  <AppointmentAdminPanel token={token} />
+                )}
+
                 {/* Doctor Administration Panel */}
                 {adminSection === 'doctors' && (
                   <DoctorAdminPanel
@@ -788,6 +832,11 @@ export default function App() {
                     onRefresh={fetchAdminData}
                     showMessage={showNotification}
                   />
+                )}
+
+                {/* Online Appointment Management Panel */}
+                {adminSection === 'appointments' && (
+                  <AppointmentAdminPanel token={token} />
                 )}
 
                 {/* Location & Coordinates Configuration */}

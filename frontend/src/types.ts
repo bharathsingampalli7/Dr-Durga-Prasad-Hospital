@@ -179,3 +179,86 @@ export interface PublicBedAvailability {
   lastUpdatedTime: string;
   notice: string;
 }
+
+export interface Appointment {
+  id: number;
+  appointmentCode: string;
+  departmentId: number;
+  departmentName: string;
+  doctorId: number;
+  doctorName: string;
+  doctorSpeciality?: string;
+  patientName: string;
+  patientPhone: string;
+  patientEmail?: string;
+  patientAge?: number;
+  patientGender?: string;
+  reasonForVisit?: string;
+  appointmentDate: string;
+  timeSlot: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface SlotAvailability {
+  doctorId: number;
+  date: string;
+  doctorAvailable: boolean;
+  unavailabilityReason?: string;
+  availableSlots: string[];
+  bookedSlots: string[];
+}
+
+export interface PatientProfile {
+  id: number;
+  patientCode: string;
+  fullName: string;
+  dateOfBirth?: string;
+  gender?: string;
+  bloodGroup?: string;
+  phone: string;
+  email?: string;
+  address?: string;
+  emergencyContact?: string;
+  allergies?: string;
+  chronicConditions?: string;
+}
+
+export interface MedicalDocument {
+  id: number;
+  fileName: string;
+  contentType: string;
+  fileSize: number;
+  uploadedBy: string;
+  uploadedAt: string;
+}
+
+export interface MedicalRecord {
+  id: number;
+  patientProfileId: number;
+  patientName: string;
+  patientCode: string;
+  doctorId?: number;
+  doctorName?: string;
+  recordType: string;
+  title: string;
+  diagnosis?: string;
+  prescriptionDetails?: string;
+  doctorNotes?: string;
+  recordDate: string;
+  createdByUsername: string;
+  createdAt: string;
+  documents: MedicalDocument[];
+}
+
+export interface MedicalRecordAuditLog {
+  id: number;
+  medicalRecordId?: number;
+  patientProfileId?: number;
+  action: string;
+  performedBy: string;
+  userRole?: string;
+  details?: string;
+  ipAddress?: string;
+  createdAt: string;
+}

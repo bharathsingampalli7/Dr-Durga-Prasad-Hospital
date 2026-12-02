@@ -103,7 +103,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/location/public").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/doctors/public/**", "/api/doctors/public").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/beds/public/**", "/api/beds/public").permitAll()
+                        .requestMatchers("/api/appointments/public/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/emr/public/register").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                        // Patient EMR Endpoints
+                        .requestMatchers("/api/emr/patient/**").hasRole("PATIENT")
+                        // Doctor / Admin EMR Endpoints
+                        .requestMatchers("/api/emr/doctor/**").hasAnyRole("DOCTOR", "SUPER_ADMIN", "HOSPITAL_ADMIN")
+                        .requestMatchers("/api/emr/admin/**").hasAnyRole("SUPER_ADMIN", "HOSPITAL_ADMIN", "AUDITOR")
                         // Secured Admin Endpoints: Require authentication and appropriate role
                         .requestMatchers("/api/admin/**").hasAnyRole("SUPER_ADMIN", "HOSPITAL_ADMIN", "STAFF")
                         .requestMatchers(HttpMethod.POST, "/api/**").hasAnyRole("SUPER_ADMIN", "HOSPITAL_ADMIN")
