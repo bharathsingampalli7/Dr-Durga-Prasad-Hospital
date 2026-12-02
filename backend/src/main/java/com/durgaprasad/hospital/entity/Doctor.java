@@ -16,7 +16,7 @@ public class Doctor {
     @Column(name = "full_name", nullable = false, length = 150)
     private String fullName;
 
-    @Column(name = "photograph_url", length = 500)
+    @Column(name = "photograph_url", columnDefinition = "TEXT")
     private String photographUrl;
 
     @Column(nullable = false, length = 100)

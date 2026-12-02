@@ -674,12 +674,52 @@ export const DoctorAdminPanel: React.FC<DoctorAdminPanelProps> = ({
                 </div>
               </div>
               <div>
-                <label className="font-semibold block mb-1">Photograph URL</label>
+                <label className="font-semibold block mb-1">Photograph (Upload File or URL)</label>
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <label className="cursor-pointer px-3 py-1.5 bg-teal-50 text-teal-700 border border-teal-200 rounded hover:bg-teal-100 font-semibold text-xs">
+                    Upload Photo (.jpg / .png)
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                          const img = new Image();
+                          img.onload = () => {
+                            const max = 300;
+                            const scale = Math.min(1, max / Math.max(img.width, img.height));
+                            const canvas = document.createElement('canvas');
+                            canvas.width = Math.round(img.width * scale);
+                            canvas.height = Math.round(img.height * scale);
+                            const ctx = canvas.getContext('2d');
+                            if (ctx) {
+                              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                              const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                              setEditForm((prev) => ({ ...prev, photographUrl: dataUrl }));
+                            }
+                          };
+                          img.src = String(ev.target?.result || '');
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                  {editForm.photographUrl && (
+                    <img
+                      src={editForm.photographUrl}
+                      alt="Preview"
+                      className="w-10 h-10 rounded-full object-cover border border-slate-300"
+                    />
+                  )}
+                </div>
                 <input
-                  type="url"
+                  type="text"
                   value={editForm.photographUrl}
                   onChange={(e) => setEditForm({ ...editForm, photographUrl: e.target.value })}
-                  placeholder="https://..."
+                  placeholder="https://... or upload a photo above"
                   className="w-full px-3 py-2 border rounded border-slate-300"
                 />
               </div>
